@@ -1,0 +1,50 @@
+// PROJECT-> BLINK LED USING SYSTEM DELAY
+// PROJECT->02
+#include<stdint.h>
+//BASE ADDRESS
+#define RCC_BASE       0x40023800U
+#define TIM2_BASE      0x40000000U
+#define GPIOA_BASE     0x40020000
+// CLOCK TO ENABLE FOR GPIO REGISTER
+#define RCC_AHB1ENR    (*(volatile uint32_t *)(RCC_BASE + 0X30U))
+//CLOCK TO ENABLE FOR PERIPHERALS
+#define RCC_APB1ENR    (*(volatile uint32_t *)(RCC_BASE + 0X40U))
+//GPIOA CONROL REGISTER ADDRESS
+#define GPIOA_MODER    (*(volatile uint32_t *)(GPIOA_BASE + 0X00U))
+#define GPIOA_OTYPER   (*(volatile uint32_t *)(GPIOA_BASE + 0X04U))
+#define GPIOA_ODR      (*(volatile uint32_t *)(GPIOA_BASE + 0X14U))
+//TIMER CONTROL REGISTER ADDRESS
+#define TIM2_CR1       (*(volatile uint32_t *)(TIM2_BASE + 0X00U))
+#define TIM2_CNT       (*(volatile uint32_t *)(TIM2_BASE + 0X24U))
+#define TIM2_PSR       (*(volatile uint32_t *)(TIM2_BASE + 0X28U))
+#define TIM2_ARR       (*(volatile uint32_t *)(TIM2_BASE + 0X2CU))
+// FUNCTION TO PROVIDE DELAY
+void delay(void){
+	TIM2_CNT=0;
+	while(TIM2_CNT < TIM2_ARR);
+}
+
+int main(void){
+//ENABLE CLOCK TO PORT A
+	RCC_AHB1ENR |=(1U<<0);
+//ENABLE CLOCK TO TIM2
+	RCC_APB1ENR |=(1);
+// CLEARING THE MODE OF PA0
+	GPIOA_MODER &=~(3U<<0);
+// SETTING PA0 AS OUTPUT MODE
+	GPIOA_MODER |=(1U<<0);
+	//CLEARING BITS OF OTYPER
+	GPIOA_OTYPER &=~(1U<<0);
+	// CLOCK FREQUENCY IS 16MHZ
+	TIM2_PSR=15999; // DIVIDING 16MHZ WITH 15999 TOGET 1KHZ CLOCK
+	TIM2_ARR=999;// HERE IT PROVIDES 30S DELAY
+	TIM2_CR1 |=(1U<<0);// START THE COUNT
+	while(1){
+		// TOGGLING THE BIT PA0
+		GPIOA_ODR ^=(1u<<0);
+		// DELAY FUNCTION
+		delay();
+	}
+
+}
+
